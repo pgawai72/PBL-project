@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI/ML Scam Detection Dashboard</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+
+        header {
+            background-color: #004a99;
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+        
+        header p {
+            margin: 5px 0 0;
+            font-size: 1.1em;
+            opacity: 0.9;
+            /* Citing the source paper title */
+            font-style: italic;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        h2 {
+            color: #004a99;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        /* Form Styling */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea,
+        .form-group input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box; /* Important for padding */
+        }
+        
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-group-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #submit-btn {
+            background-color: #0056b3;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+
+        #submit-btn:hover {
+            background-color: #004a99;
+        }
+        
+        #spinner {
+            display: none;
+            margin: 10px auto;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0056b3;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Results Section */
+        #results-container {
+            display: none; /* Hidden by default */
+            margin-top: 30px;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .module-card {
+            background-color: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+        }
+
+        .module-card h3 {
+            margin-top: 0;
+            font-size: 1.1em;
+            color: #333;
+        }
+        
+        .module-card p {
+            font-size: 0.9em;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        
+        .risk-value {
+            font-size: 1.4em;
+            font-weight: 700;
+        }
+        
+        #nlp-risk { color: #d9534f; }
+        #image-risk { color: #f0ad4e; }
+        #behavior-risk { color: #5bc0de; }
+
+        /* Final Alert Box */
+        .alert {
+            padding: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .alert h3 {
+            margin-top: 0;
+            font-size: 1.5em;
+        }
+        
+        .alert p {
+            margin-bottom: 0;
+            font-size: 1.1em;
+        }
+
+        .alert.scam {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert.safe {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>AI/ML Scam Detection Framework</h1>
+            <p>"AI/ML-Based Scam Detection in Online Marketplaces" [cite: 1]</p>
+        </header>
+
+        <div class="content">
+            <h2>🛒 New Product Listing</h2>
+            <p>Submit a product listing to be analyzed by the AI/ML ensemble model.</p>
+            
+            <form id="listing-form">
+                <div class="form-group">
+                    <label for="product-title">Product Title</label>
+                    <input type="text" id="product-title" value="Brand New iPhone 13 Pro">
+                </div>
+
+                <div class="form-group">
+                    <label for="product-description">Product Description</label>
+                    <textarea id="product-description">Selling brand new iPhone 13 Pro at an unbeatable price. Limited stock available! Urgent sale, must pay by bank transfer only.</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="product-image">Product Image</label>
+                    <input type="file" id="product-image" accept="image/*">
+                </div>
+
+                <div class="form-group form-group-checkbox">
+                    <input type="checkbox" id="user-behavior">
+                    <label for="user-behavior">Simulate Atypical User Behavior (e.g., new account, high-value transaction) [cite: 129, 131]</label>
+                </div>
+
+                <button type="submit" id="submit-btn">Analyze Listing</button>
+                <div id="spinner"></div>
+            </form>
+
+            <div id="results-container">
+                <h2>📈 Analysis Results</h2>
+                
+                <div class="analysis-grid">
+                    <div class="module-card">
+                        <h3>NLP Analysis (LSTM/BERT)</h3>
+                        <p>Analyzes text for deceptive phrases[cite: 99, 127].</p>
+                        <p><strong>Result:</strong> <span id="nlp-details"></span></p>
+                        <p><strong>Risk Score:</strong> <span class="risk-value" id="nlp-risk">0%</span></p>
+                    </div>
+                    <div class="module-card">
+                        <h3>Image Analysis (CNN)</h3>
+                        <p>Checks for manipulated or duplicate visuals.</p>
+                        <p><strong>Result:</strong> <span id="image-details"></span></p>
+                        <p><strong>Risk Score:</strong> <span class="risk-value" id="image-risk">0%</span></p>
+                    </div>
+                    <div class="module-card">
+                        <h3>Behavioral Analysis (XGBoost)</h3>
+                        <p>Identifies unusual user activity[cite: 101, 129].</p>
+                        <p><strong>Result:</strong> <span id="behavior-details"></span></p>
+                        <p><strong>Risk Score:</strong> <span class="risk-value" id="behavior-risk">0%</span></p>
+                    </div>
+                </div>
+
+                <div id="final-prediction" class="alert safe">
+                    <h3>Prediction: Legitimate</h3>
+                    <p>Final Fraud Probability: <strong><span id="final-score">0%</span></strong>. This listing appears safe.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Wait for the DOM to be fully loaded
+        document.addEventListener("DOMContentLoaded", () => {
+            
+            // Get all the necessary DOM elements
+            const listingForm = document.getElementById("listing-form");
+            const submitButton = document.getElementById("submit-btn");
+            const spinner = document.getElementById("spinner");
+
+            const resultsContainer = document.getElementById("results-container");
+            const finalPrediction = document.getElementById("final-prediction");
+            const finalScore = document.getElementById("final-score");
+
+            const nlpDetails = document.getElementById("nlp-details");
+            const nlpRisk = document.getElementById("nlp-risk");
+            const imageDetails = document.getElementById("image-details");
+            const imageRisk = document.getElementById("image-risk");
+            const behaviorDetails = document.getElementById("behavior-details");
+            const behaviorRisk = document.getElementById("behavior-risk");
+
+            // Listen for the form submission
+            listingForm.addEventListener("submit", (e) => {
+                e.preventDefault(); // Prevent the form from reloading the page
+                
+                // Show spinner and disable button
+                spinner.style.display = "block";
+                submitButton.disabled = true;
+                submitButton.innerText = "Analyzing...";
+
+                // --- SIMULATED AI/ML ANALYSIS ---
+                // This section simulates the logic described in your paper[cite: 33].
+                
+                let scores = {
+                    nlp: { risk: 0, details: "No deceptive patterns found." },
+                    image: { risk: 0, details: "Image appears original." },
+                    behavior: { risk: 0, details: "Normal user activity." }
+                };
+                
+                // 1. NLP Module Simulation 
+                // Analyzes text for deceptive words or phrases.
+                const description = document.getElementById("product-description").value.toLowerCase();
+                const title = document.getElementById("product-title").value.toLowerCase();
+                let nlpWarnings = 0;
+
+                // Keywords identified from paper [cite: 114] and common scams
+                const scamKeywords = ["unbeatable price", "limited stock", "urgent", "bank transfer", "outside", "crypto", "free money"];
+                
+                scamKeywords.forEach(keyword => {
+                    if (description.includes(keyword) || title.includes(keyword)) {
+                        scores.nlp.risk += 15; // Add risk for each keyword
+                        nlpWarnings++;
+                    }
+                });
+                
+                if (nlpWarnings > 0) {
+                    scores.nlp.details = `Found ${nlpWarnings} deceptive phrase(s) (e.g., 'unbeatable price', 'bank transfer')[cite: 45, 99].`;
+                }
+                scores.nlp.risk = Math.min(scores.nlp.risk, 60); // Cap NLP risk
+
+                // 2. Image Recognition Module Simulation 
+                // Checks for manipulated or duplicate visuals.
+                const imageInput = document.getElementById("product-image");
+                if (imageInput.files.length === 0) {
+                    // No image uploaded is a red flag
+                    scores.image.risk = 40;
+                    scores.image.details = "No product image uploaded.";
+                } else {
+                    // Simulate a simple check (e.g., file size)
+                    const fileSize = imageInput.files[0].size;
+                    if (fileSize < 50000) { // < 50kb
+                        scores.image.risk = 15;
+                        scores.image.details = "Low-resolution/generic image detected.";
+                    } else {
+                        scores.image.risk = 0;
+                        scores.image.details = "High-quality image provided.";
+                    }
+                }
+
+                // 3. Behavioral Analytics Module Simulation [cite: 101, 129]
+                // Examines the user's activity pattern.
+                const isAtypical = document.getElementById("user-behavior").checked;
+                if (isAtypical) {
+                    scores.behavior.risk = 50;
+                    scores.behavior.details = "Atypical activity detected (new account / high-value item)[cite: 131].";
+                } else {
+                    scores.behavior.risk = 5;
+                    scores.behavior.details = "Established user account.";
+                }
+
+                // 4. Ensemble Model & Risk Scoring 
+                // Computes a final fraud probability using a weighted average.
+                // This simulates the "Model Integration" [cite: 67, 85]
+                let finalProbability = 
+                    (scores.nlp.risk * 0.5) +      // NLP is heavily weighted
+                    (scores.image.risk * 0.2) +   // Image is moderately weighted
+                    (scores.behavior.risk * 0.3); // Behavior is moderately weighted
+                
+                finalProbability = Math.min(Math.round(finalProbability), 100); // Cap at 100%
+
+                
+                // Simulate processing time
+                setTimeout(() => {
+                    // --- 5. Display Results and Alerts ---
+                    
+                    // Populate individual module cards
+                    nlpDetails.innerText = scores.nlp.details;
+                    nlpRisk.innerText = `${scores.nlp.risk}%`;
+                    
+                    imageDetails.innerText = scores.image.details;
+                    imageRisk.innerText = `${scores.image.risk}%`;
+                    
+                    behaviorDetails.innerText = scores.behavior.details;
+                    behaviorRisk.innerText = `${scores.behavior.risk}%`;
+
+                    // Populate the final prediction box
+                    finalScore.innerText = `${finalProbability}%`;
+
+                    // Check against the "predefined threshold" [cite: 104]
+                    const THRESHOLD = 40; 
+                    
+                    if (finalProbability >= THRESHOLD) {
+                        // SCAM DETECTED
+                        finalPrediction.className = "alert scam";
+                        finalPrediction.innerHTML = `
+                            <h3>Prediction: Scam [cite: 115]</h3>
+                            <p>Alert: Potential scam detected. [cite: 116] Final Fraud Probability: <strong>${finalProbability}%</strong></p>
+                            <p>This listing has been flagged for manual review.</p>
+                        `;
+                    } else {
+                        // LEGITIMATE
+                        finalPrediction.className = "alert safe";
+                        finalPrediction.innerHTML = `
+                            <h3>Prediction: Legitimate</h3>
+                            <p>Final Fraud Probability: <strong>${finalProbability}%</strong>. This listing appears safe.</p>
+                        `;
+                    }
+                    
+                    // Show the results
+                    resultsContainer.style.display = "block";
+                    spinner.style.display = "none";
+                    submitButton.disabled = false;
+                    submitButton.innerText = "Analyze Another Listing";
+
+                }, 1800); // Simulates the 1.8s response time mentioned in the paper [cite: 133]
+            });
+        });
+    </script>
+</body>
+</html>
